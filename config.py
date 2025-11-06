@@ -1,14 +1,11 @@
-"""
-配置文件：定义训练和推理的超参数
-"""
 from dataclasses import dataclass
 
 @dataclass
 class ModelConfig:
-    """模型配置"""
     model_name: str = "t5-small"
     max_length: int = 512
     max_target_length: int = 128
+
 
 
 @dataclass
