@@ -5,7 +5,7 @@ class ModelConfig:
     model_name: str = "t5-small"
     max_length: int = 512
     max_target_length: int = 128
-
+    alpha_weight: float = 0.8
 
 
 @dataclass
