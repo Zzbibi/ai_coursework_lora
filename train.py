@@ -73,7 +73,7 @@ class CustomT5Model(T5ForConditionalGeneration):
             ce_loss = outputs.loss
             
             # 语义算损失（通过嵌入空间相似度）
-            # outputs.logits shape 为
+            # outputs.logits shape 为 (批量大小，时间步，词表大小)
             semantic_loss = self.compute_semantic_loss(
                 outputs.logits,
                 labels,
