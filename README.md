@@ -20,6 +20,7 @@ git branch -M main
 git push -uf origin main
 ```
 
+## Integrate with your tools
 
 - [ ] [Set up project integrations](http://172.22.164.35:30007/zhangzhen/zz_privacy/-/settings/integrations)
 
