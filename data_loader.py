@@ -78,8 +78,8 @@ class ParaphraseDataLoader:
         """
         return [
             {
-                "original": "今天天气真好",
-                "paraphrase": "今天是个好天气"
+                "original": "Katz was born in Sweden in 1947 and moved to New York City at the age of 1.",
+                "paraphrase": "Katz was born in 1947 in Sweden and moved to New York at the age of one."
             },
             {
                 "original": "我喜欢吃苹果",

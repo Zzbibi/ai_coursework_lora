@@ -66,7 +66,7 @@ if __name__ == "__main__":
     tokenizer = T5Tokenizer.from_pretrained(model_config.model_name)
 
     # 加载模型
-    model = Model.from_pretrained(model_config.model_name, alpha_weight=0.5)
+    model = Model.from_pretrained(model_config.model_name, alpha_weight=model_config.alpha_weight)
     
     # 创建数据加载器
     data_loader = ParaphraseDataLoader(
