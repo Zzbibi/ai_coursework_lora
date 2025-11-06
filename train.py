@@ -65,6 +65,7 @@ class CustomT5Model(T5ForConditionalGeneration):
             output_attentions=output_attentions,
             output_hidden_states=output_hidden_states,
             return_dict=return_dict,
+            k=None
         )
         
         # 如果有标签，计算自定义损失
@@ -73,12 +74,13 @@ class CustomT5Model(T5ForConditionalGeneration):
             ce_loss = outputs.loss
             
             # 语义算损失（通过嵌入空间相似度）
-            # outputs.logits shape 为
+            # outputs.logits shape 为 (批量大小, 时间步, 词表大小)
             semantic_loss = self.compute_semantic_loss(
                 outputs.logits,
                 labels,
                 input_ids,
-                attention_mask
+                attention_mask,
+                k
             )
             
             # 自定义损失：长度平衡损失（鼓励生成相似长度的句子）
@@ -97,18 +99,17 @@ class CustomT5Model(T5ForConditionalGeneration):
         logits: torch.Tensor,
         labels: torch.Tensor,
         input_ids: torch.Tensor,
-        attention_mask: torch.Tensor
+        attention_mask: torch.Tensor,
+        k: Optional[int] = None,
     ) -> torch.Tensor:
-        """
-        计算语义相似度损失
-        
-        通过比较输入和输出的嵌入表示来保持语义一致性
-        """
-        # 获取输入和输出的嵌入
-        input_embeds = self.shared(input_ids)
-        
-        # 获取预测的token ids（使用argmax）
-        predicted_ids = torch.argmax(logits, dim=-1)
+
+        # 获取label每个word的embedding，shape 为 (批量大小，label长度，隐藏层大小)
+        label_embeds = self.shared(labels)
+
+        # topk token下标及概率
+        values_tk, indices_tk = torch.topk(logits, k=k)
+        # randomk token 下标及概率
+        values_rk, indices_rk = self.randomk(logits, k=k)
         
         # 只考虑非padding的位置
         valid_mask = (labels != -100)
@@ -136,6 +137,23 @@ class CustomT5Model(T5ForConditionalGeneration):
         )
         
         return semantic_loss
+
+    def randomk(self, logits: torch.Tensor, k: int):
+        batch_size, seq_len, vocab_size = logits.shape
+
+        # 生成随机索引 [batch, seq_len, k]
+        indices = torch.randint(0, vocab_size, (batch_size, seq_len, k),
+                                device=logits.device, dtype=torch.long)
+
+        indices_expanded = indices.unsqueeze(-1).expand(-1, -1, -1, logits.size(-1))
+
+        values = torch.gather(logits.unsqueeze(2).expand(-1, -1, k, -1),
+                              dim=3, index=indices_expanded)
+
+        values = values.squeeze(-1)
+
+        return values, indices
+
     
     def compute_length_loss(self, logits: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
         """
