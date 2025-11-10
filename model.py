@@ -8,7 +8,6 @@ from utils import randomk
 
 
 class Model(T5ForConditionalGeneration):
-    """自定义T5模型，包含自定义损失函数"""
 
     def __init__(self, config, alpha_weight: float, **kwargs):
         super().__init__(config)
@@ -47,7 +46,7 @@ class Model(T5ForConditionalGeneration):
 
             # 语义算损失（通过embedding空间相似度）
             # outputs.logits shape 为 (批量大小，时间步，词表大小)
-            semantic_loss = self.compute_semantic_loss(
+            semantic_loss = self.semantic_loss(
                 outputs.logits,
                 labels,
                 k,
@@ -61,13 +60,16 @@ class Model(T5ForConditionalGeneration):
 
         return outputs
 
-    def compute_semantic_loss(
+    def semantic_loss(
             self,
             logits: torch.FloatTensor,
             labels: torch.LongTensor,
             k: Optional[int] = None,
             ignore_inex: Optional[int] = -100,
     ) -> torch.Tensor:
+
+        logits = torch.softmax(logits, dim=-1)
+
         # topk token下标及概率
         values_tk, indices_tk = torch.topk(logits, k=k)
 
@@ -95,13 +97,13 @@ class Model(T5ForConditionalGeneration):
 
         # shape为 (批量大小，label序列长度，embedding维度)
         label_embeddings = self.shared(labels)
-        # shape为 （批量大小，lable序列长度，k，embedding维度）
+        # shape为 （批量大小，label序列长度，k，embedding维度）
         topk_embeddings = self.shared(indices_tk)
 
         # shape为 （批量大小，label序列长度，k，embedding维度）
         label_embeddings_expanded = label_embeddings.unsqueeze(-2).expand(-1, -1, k, -1)
 
-        # 计算余弦相似度，sim shape 为 (批量大小，lable序列长度，k)
+        # 计算余弦相似度，sim shape 为 (批量大小，label序列长度，k)
         sim = torch.sum(F.normalize(topk_embeddings, dim=-1) * F.normalize(label_embeddings_expanded, dim=-1), dim=-1)
 
         # 计算label序列每个token的损失

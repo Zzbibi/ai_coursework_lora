@@ -28,7 +28,6 @@ def train(
         logging_steps=training_config.logging_steps,
         save_steps=training_config.save_steps,
         eval_steps=training_config.eval_steps if eval_dataset else None,
-        evaluation_strategy="steps" if eval_dataset else "no",
         save_strategy="steps",
         load_best_model_at_end=True if eval_dataset else False,
         metric_for_best_model="loss",
@@ -47,7 +46,7 @@ def train(
     )
 
     print("开始训练...")
-    trainer.train()
+    trainer.train(resume_from_checkpoint=False)
     
     # 保存最终模型
     trainer.save_model()
@@ -77,7 +76,7 @@ if __name__ == "__main__":
     
     # 创建示例数据集（实际使用时替换为真实数据）
     sample_data = ParaphraseDataLoader.create_sample_data()
-    train_data = sample_data * 100  # 扩展数据用于演示
+    train_data = sample_data * 100
     
     # 创建训练数据集
     train_dataset = data_loader.create_dataset(data=train_data)

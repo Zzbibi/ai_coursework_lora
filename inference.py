@@ -1,25 +1,15 @@
-"""
-推理脚本：使用自定义生成逻辑进行句子改写
-"""
+from typing import List
+
 import torch
-from transformers import T5ForConditionalGeneration, T5Tokenizer
-from typing import List, Optional, Dict, Any
-from config import InferenceConfig, ModelConfig
-import numpy as np
 from torch.nn import functional as F
+from transformers import T5ForConditionalGeneration, T5Tokenizer
+
+from config import InferenceConfig
 
 
-class CustomParaphraseGenerator:
-    """自定义句子改写生成器"""
+class ParaphraseGenerator:
     
     def __init__(self, model_path: str, inference_config: InferenceConfig):
-        """
-        初始化生成器
-        
-        Args:
-            model_path: 模型路径
-            inference_config: 推理配置
-        """
         self.config = inference_config
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         
@@ -30,32 +20,22 @@ class CustomParaphraseGenerator:
         self.model = T5ForConditionalGeneration.from_pretrained(model_path)
         self.model.to(self.device)
         self.model.eval()
-    
+
+
     def generate_paraphrase(
         self,
         sentence: str,
         use_custom_generation: bool = True,
         **generation_kwargs
     ) -> str:
-        """
-        生成改写句子
-        
-        Args:
-            sentence: 输入句子
-            use_custom_generation: 是否使用自定义生成逻辑
-            **generation_kwargs: 额外的生成参数
-            
-        Returns:
-            改写后的句子
-        """
+
         if use_custom_generation:
             return self._custom_generate(sentence, **generation_kwargs)
         else:
             return self._standard_generate(sentence, **generation_kwargs)
-    
+
+
     def _standard_generate(self, sentence: str, **kwargs) -> str:
-        """标准生成方法"""
-        # 准备输入
         input_text = f"paraphrase: {sentence}"
         input_ids = self.tokenizer.encode(input_text, return_tensors="pt").to(self.device)
         

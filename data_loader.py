@@ -26,8 +26,7 @@ class ParaphraseDataLoader:
             padding="max_length",
             truncation=True
         )
-        
-        # Tokenize目标
+
         labels = self.tokenizer(
             paraphrase_sentences,
             max_length=self.max_target_length,
@@ -42,10 +41,10 @@ class ParaphraseDataLoader:
              for token_id in label_ids]
             for label_ids in labels_input_ids
         ]
-        
-        model_inputs["labels"] = labels_input_ids
-        
-        return model_inputs
+
+        dataset = {'labels': labels_input_ids, 'input_ids': model_inputs["input_ids"]}
+
+        return dataset
     
     def create_dataset(self, data: Optional[List[Dict]] = None, 
                       dataset_name: Optional[str] = None,
