@@ -35,6 +35,7 @@ def train(
         fp16=training_config.fp16,
         seed=training_config.seed,
         report_to="tensorboard" if training_config.logging_dir else None,
+        use_cpu=False
     )
 
     trainer = Trainer(
@@ -56,7 +57,7 @@ def train(
 
 
 if __name__ == "__main__":
-    
+
     # 加载配置
     model_config = ModelConfig()
     training_config = TrainingConfig()
@@ -65,7 +66,11 @@ if __name__ == "__main__":
     tokenizer = T5Tokenizer.from_pretrained(model_config.model_name)
 
     # 加载模型
-    model = Model.from_pretrained(model_config.model_name, alpha_weight=model_config.alpha_weight)
+    model = Model.from_pretrained(
+        model_config.model_name,
+        alpha_weight=model_config.alpha_weight,
+        k=model_config.k,
+    )
 
     
     # 创建数据加载器

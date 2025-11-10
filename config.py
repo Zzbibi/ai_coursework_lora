@@ -5,16 +5,17 @@ class ModelConfig:
     model_name: str = "google-t5/t5-small"
     max_length: int = 128
     max_target_length: int = 128
-    alpha_weight: float = 0.8
+    alpha_weight: float = 0.5
+    k: int = 5
 
 
 @dataclass
 class TrainingConfig:
     """训练配置"""
     output_dir: str = "./output"
-    num_train_epochs: int = 3
-    per_device_train_batch_size: int = 8
-    per_device_eval_batch_size: int = 8
+    num_train_epochs: int = 10
+    per_device_train_batch_size: int = 64
+    per_device_eval_batch_size: int = 64
     learning_rate: float = 5e-5
     warmup_steps: int = 500
     weight_decay: float = 0.01

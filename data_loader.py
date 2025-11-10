@@ -15,14 +15,15 @@ class ParaphraseDataLoader:
     
     def preprocess_function(self, examples: Dict) -> Dict:
 
-        original_sentences = examples.get("original", examples.get("sentence", examples.get("input", [])))
-        paraphrase_sentences = examples.get("paraphrase", examples.get("rewritten", examples.get("target", [])))
+        original_sentences = examples.get("original")
+        paraphrase_sentences = examples.get("paraphrase")
         
         # 添加指令
-        inputs = ["paraphrase: {sentence}" for sentence in original_sentences]
+        inputs = [f"paraphrase: {sentence}" for sentence in original_sentences]
 
         model_inputs = self.tokenizer(
             inputs,
+            return_tensors="pt",
             max_length=self.max_length,
             padding="max_length",
             truncation=True
@@ -30,6 +31,7 @@ class ParaphraseDataLoader:
 
         labels = self.tokenizer(
             paraphrase_sentences,
+            return_tensors="pt",
             max_length=self.max_target_length,
             padding="max_length",
             truncation=True
@@ -43,9 +45,7 @@ class ParaphraseDataLoader:
             for label_ids in labels_input_ids
         ]
 
-        dataset = {'labels': labels_input_ids, 'input_ids': model_inputs["input_ids"]}
-
-        return dataset
+        return {'labels': labels_input_ids, 'input_ids': model_inputs["input_ids"]}
     
     def create_dataset(self, data: Optional[List[Dict]] = None, 
                       dataset_name: Optional[str] = None,
@@ -96,4 +96,3 @@ if __name__ == "__main__":
 
     dataset = data_loader.create_dataset(data=train_data)
 
-    print(len(dataset))
