@@ -265,7 +265,7 @@ def main():
     model_path = inference_config.model_path
     
     # 创建生成器
-    generator = CustomParaphraseGenerator(model_path, inference_config)
+    generator = ParaphraseGenerator(model_path, inference_config)
     
     # 测试句子
     test_sentences = [

@@ -2,8 +2,8 @@ from dataclasses import dataclass
 
 @dataclass
 class ModelConfig:
-    model_name: str = "t5-small"
-    max_length: int = 512
+    model_name: str = "google-t5/t5-small"
+    max_length: int = 128
     max_target_length: int = 128
     alpha_weight: float = 0.8
 

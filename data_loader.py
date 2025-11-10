@@ -1,4 +1,5 @@
 from typing import List, Dict, Optional
+import pandas as pd
 
 from datasets import Dataset, load_dataset
 from transformers import T5Tokenizer
@@ -68,25 +69,31 @@ class ParaphraseDataLoader:
         return dataset
     
     @staticmethod
-    def create_sample_data() -> List[Dict]:
-        """
-        创建示例数据用于测试
-        
-        Returns:
-            示例数据列表
-        """
-        return [
-            {
-                "original": "Katz was born in Sweden in 1947 and moved to New York City at the age of 1.",
-                "paraphrase": "Katz was born in 1947 in Sweden and moved to New York at the age of one."
-            },
-            {
-                "original": "我喜欢吃苹果",
-                "paraphrase": "苹果是我喜欢的水果"
-            },
-            {
-                "original": "他正在学习编程",
-                "paraphrase": "他在学习如何编程"
-            },
-        ]
+    def load_data() -> List[Dict]:
 
+        df = pd.read_csv('./processed_data/train.csv', sep='\t')
+
+        data = []
+
+        for index, row in df.iterrows():
+            item = {'original': row['sentence'], 'paraphrase': row['sentence']}
+            data.append(item)
+
+        return data
+
+
+if __name__ == "__main__":
+
+    tokenizer = T5Tokenizer.from_pretrained('google-t5/t5-small')
+
+    data_loader = ParaphraseDataLoader(
+        tokenizer=tokenizer,
+        max_length=128,
+        max_target_length=128
+    )
+
+    train_data = data_loader.load_data()
+
+    dataset = data_loader.create_dataset(data=train_data)
+
+    print(len(dataset))

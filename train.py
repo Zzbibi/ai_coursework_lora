@@ -66,6 +66,7 @@ if __name__ == "__main__":
 
     # 加载模型
     model = Model.from_pretrained(model_config.model_name, alpha_weight=model_config.alpha_weight)
+
     
     # 创建数据加载器
     data_loader = ParaphraseDataLoader(
@@ -73,10 +74,8 @@ if __name__ == "__main__":
         max_length=model_config.max_length,
         max_target_length=model_config.max_target_length
     )
-    
-    # 创建示例数据集（实际使用时替换为真实数据）
-    sample_data = ParaphraseDataLoader.create_sample_data()
-    train_data = sample_data * 100
+
+    train_data = ParaphraseDataLoader.load_data()
     
     # 创建训练数据集
     train_dataset = data_loader.create_dataset(data=train_data)
