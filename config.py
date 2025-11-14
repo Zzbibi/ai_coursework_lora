@@ -1,4 +1,5 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import List
 
 @dataclass
 class ModelConfig:
@@ -7,6 +8,11 @@ class ModelConfig:
     max_target_length: int = 128
     alpha_weight: float = 0.5
     k: int = 5
+    use_lora: bool = True
+    lora_r: int = 8
+    lora_alpha: int = 16
+    lora_dropout: float = 0.05
+    lora_target_modules: List[str] = field(default_factory=lambda: ["q", "v"])
 
 
 @dataclass

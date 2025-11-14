@@ -1,7 +1,9 @@
 from typing import Optional
 
 from datasets import Dataset
+from torch.nn import Module
 from transformers import T5Tokenizer, Trainer, TrainingArguments
+from peft import LoraConfig, TaskType, get_peft_model
 
 from config import TrainingConfig, ModelConfig
 from data_loader import ParaphraseDataLoader
@@ -9,7 +11,7 @@ from model import Model
 
 
 def train(
-    model: Optional[Model] = None,
+    model: Optional[Module] = None,
     tokenizer: Optional[T5Tokenizer] = None,
     training_config: Optional[TrainingConfig] = None,
     train_dataset:  Optional[Dataset] = None,
@@ -71,6 +73,18 @@ if __name__ == "__main__":
         alpha_weight=model_config.alpha_weight,
         k=model_config.k,
     )
+
+    if model_config.use_lora:
+        lora_config = LoraConfig(
+            r=model_config.lora_r,
+            lora_alpha=model_config.lora_alpha,
+            lora_dropout=model_config.lora_dropout,
+            target_modules=model_config.lora_target_modules,
+            bias="none",
+            task_type=TaskType.SEQ_2_SEQ_LM,
+        )
+        model = get_peft_model(model, lora_config)
+        model.print_trainable_parameters()
 
     
     # 创建数据加载器

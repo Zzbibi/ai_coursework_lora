@@ -22,5 +22,5 @@ print(labels)
 print(tokenizer.convert_ids_to_tokens(labels[0]))
 
 output_put = model(input_ids=input_ids, labels=labels)
-model.to(device)
-print(output_put.loss)
+
+print([name for name, _ in model.named_modules()])
